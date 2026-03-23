@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Caractères Spéciaux</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0a0a0f;
+      --bg-elevated: #12121a;
+      --fg: #e8e8ec;
+      --muted: #6b6b7b;
+      --accent: #00e5a0;
+      --accent-dim: #00b87d;
+      --accent-glow: rgba(0, 229, 160, 0.25);
+      --card: rgba(255, 255, 255, 0.03);
+      --card-hover: rgba(255, 255, 255, 0.07);
+      --border: rgba(255, 255, 255, 0.08);
+      --radius: 12px;
+      --radius-sm: 8px;
+      --glass: rgba(18, 18, 26, 0.8);
+    }
+
+    [data-theme="light"] {
+      --bg: #f4f5f8;
+      --bg-elevated: #ffffff;
+      --fg: #1a1a1f;
+      --muted: #64646a;
+      --accent: #00b87d;
+      --accent-glow: rgba(0, 184, 125, 0.2);
+      --card: rgba(0, 0, 0, 0.03);
+      --card-hover: rgba(0, 0, 0, 0.06);
+      --border: rgba(0, 0, 0, 0.1);
+      --glass: rgba(255, 255, 255, 0.9);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      font-family: 'Space Grotesk', sans-serif;
+      padding: 0;
+      background-color: var(--bg);
+      margin: 0;
+      min-height: 100vh;
+      color: var(--fg);
+      overflow-x: hidden;
+      transition: background-color 0.4s ease, color 0.4s ease;
+    }
+
+    /* Background Effects */
+    .bg-pattern {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+    .bg-pattern::before {
+      content: '';
+      position: absolute;
+      top: -50%; left: -50%;
+      width: 200%; height: 200%;
+      background-image: 
+        radial-gradient(circle at 20% 30%, var(--accent-glow) 0%, transparent 50%),
+        radial-gradient(circle at 80% 70%, rgba(0, 180, 216, 0.05) 0%, transparent 50%);
+      animation: bgFloat 25s ease-in-out infinite;
+    }
+    .grid-overlay {
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background-image: 
+        linear-gradient(var(--border) 1px, transparent 1px),
+        linear-gradient(90deg, var(--border) 1px, transparent 1px);
+      background-size: 60px 60px;
+      opacity: 0.3;
+      mask-image: radial-gradient(ellipse at center, black 0%, transparent 75%);
+    }
+    @keyframes bgFloat {
+      0%, 100% { transform: translate(0, 0); }
+      50% { transform: translate(2%, 2%); }
+    }
+
+    .container {
+      position: relative;
+      z-index: 1;
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 40px 24px;
+    }
+
+    /* Header */
+    .header {
+      text-align: center;
+      margin-bottom: 40px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      position: relative;
+    }
+    .header h1 {
+      font-size: clamp(2rem, 5vw, 3rem);
+      font-weight: 700;
+      margin: 0;
+      background: linear-gradient(135deg, var(--fg) 0%, var(--muted) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .header p {
+      color: var(--muted);
+      font-size: 0.95rem;
+      margin: 0;
+    }
+
+    /* Theme Toggle */
+    .theme-toggle {
+      position: absolute;
+      top: 0;
+      right: 0;
+      background: var(--card);
+      border: 1px solid var(--border);
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.3s ease;
+      color: var(--fg);
+    }
+    .theme-toggle:hover {
+      background: var(--card-hover);
+      transform: rotate(15deg);
+    }
+    .theme-toggle svg {
+      width: 20px;
+      height: 20px;
+      transition: transform 0.3s ease;
+    }
+    .theme-toggle .icon-sun { display: none; }
+    .theme-toggle .icon-moon { display: block; }
+    [data-theme="light"] .theme-toggle .icon-sun { display: block; }
+    [data-theme="light"] .theme-toggle .icon-moon { display: none; }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 30px;
+      left: 50%;
+      transform: translateX(-50%) translateY(100px);
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      padding: 12px 24px;
+      border-radius: var(--radius);
+      font-size: 0.9rem;
+      z-index: 1000;
+      opacity: 0;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      pointer-events: none;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      backdrop-filter: blur(12px);
+      box-shadow: 0 10px 40px -10px rgba(0, 0, 0, 0.3);
+      color: var(--fg);
+    }
+    .toast.show {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
+    }
+    .toast svg { color: var(--accent); }
+
+    /* Search */
+    .search-wrapper {
+      margin-bottom: 20px;
+      position: relative;
+    }
+    .search-input {
+      width: 100%;
+      padding: 14px 18px 14px 48px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      color: var(--fg);
+      font-family: inherit;
+      font-size: 0.95rem;
+      transition: all 0.2s ease;
+    }
+    .search-input::placeholder { color: var(--muted); }
+    .search-input:focus {
+      outline: none;
+      border-color: var(--accent);
+      background: var(--card-hover);
+    }
+    .search-icon {
+      position: absolute;
+      left: 16px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--muted);
+      pointer-events: none;
+    }
+    .search-input:focus + .search-icon { color: var(--accent); }
+
+    /* Tabs */
+    .tabs-wrapper {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 5px;
+      margin-bottom: 24px;
+      backdrop-filter: blur(10px);
+    }
+    .tabs {
+      display: flex;
+      justify-content: center;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+    .tab-btn {
+      padding: 12px 20px;
+      border: none;
+      background: transparent;
+      cursor: pointer;
+      border-radius: var(--radius-sm);
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 500;
+      color: var(--muted);
+      transition: all 0.2s ease;
+      white-space: nowrap;
+    }
+    .tab-btn:hover:not(.active) { color: var(--fg); background: var(--card-hover); }
+    .tab-btn.active { color: var(--bg); background: var(--accent); }
+
+    /* Content */
+    .tab-content { display: none; }
+    .tab-content.active { display: block; animation: fadeIn 0.35s ease forwards; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+    .category-section { margin-bottom: 28px; }
+    .category-title {
+      font-size: 0.85rem;
+      font-weight: 500;
+      color: var(--muted);
+      margin: 0 0 12px 8px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    /* Buttons Grid */
+    .buttons-container {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(52px, 1fr));
+      gap: 10px;
+    }
+
+    /* Character Button */
+    .char-btn {
+      aspect-ratio: 1;
+      width: 100%;
+      min-width: 48px;
+      max-width: 70px;
+      font-size: 1.5rem;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--card);
+      color: var(--fg);
+      font-family: 'JetBrains Mono', monospace;
+      transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto;
+    }
+    .char-btn::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at center, var(--accent-glow), transparent 70%);
+      opacity: 0;
+      transition: opacity 0.25s ease;
+    }
+    .char-btn:hover {
+      transform: translateY(-2px) scale(1.03);
+      border-color: var(--accent);
+      background: var(--card-hover);
+      box-shadow: 0 8px 25px -8px var(--accent-glow);
+    }
+    .char-btn:hover::before { opacity: 1; }
+    .char-btn:active { transform: translateY(0) scale(0.97); }
+    
+    .char-btn.copied {
+      border-color: var(--accent);
+      animation: copyPulse 0.35s ease;
+    }
+    .char-btn.copied::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, var(--accent-glow), transparent);
+      animation: copiedFlash 0.35s ease;
+    }
+    @keyframes copyPulse { 0% { transform: scale(1); } 50% { transform: scale(0.92); } 100% { transform: scale(1); } }
+    @keyframes copiedFlash { 0% { opacity: 1; } 100% { opacity: 0; } }
+
+    /* Favorite Indicator */
+    .char-btn.is-favorite::after {
+      content: '';
+      position: absolute;
+      top: 4px; right: 4px;
+      width: 5px; height: 5px;
+      background: var(--accent);
+      border-radius: 50%;
+      box-shadow: 0 0 6px var(--accent);
+    }
+
+    /* Animation */
+    .char-btn { opacity: 0; animation: buttonReveal 0.35s ease forwards; }
+    @keyframes buttonReveal { from { opacity: 0; transform: translateY(12px) scale(0.92); } to { opacity: 1; transform: translateY(0) scale(1); } }
+
+    .no-favorites {
+      text-align: center;
+      padding: 50px 20px;
+      color: var(--muted);
+      background: var(--card);
+      border: 1px dashed var(--border);
+      border-radius: var(--radius);
+    }
+    .no-favorites svg { margin-bottom: 14px; opacity: 0.4; }
+
+    /* Responsive */
+    @media (max-width: 600px) {
+      .char-btn { font-size: 1.35rem; }
+      .buttons-container { gap: 8px; }
+      .theme-toggle { position: relative; right: auto; margin-bottom: 10px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-pattern"><div class="grid-overlay"></div></div>
+
+  <div class="container">
+    <header class="header">
+      <button class="theme-toggle" id="theme-toggle" aria-label="Changer le thème">
+        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      </button>
+      <h1>Caracteres Speciaux</h1>
+      <p>Cliquez pour copier • Clic droit pour les favoris</p>
+    </header>
+
+    <div class="search-wrapper">
+      <input type="text" class="search-input" id="search-input" placeholder="Rechercher un symbole..." aria-label="Rechercher">
+      <svg class="search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+    </div>
+
+    <div class="tabs-wrapper">
+      <div class="tabs" role="tablist">
+        <button class="tab-btn active" data-tab="math">Maths</button>
+        <button class="tab-btn" data-tab="greek">Grec</button>
+        <button class="tab-btn" data-tab="arrows">Fleches</button>
+        <button class="tab-btn" data-tab="misc">Divers</button>
+        <button class="tab-btn" data-tab="favorites">Favoris</button>
+      </div>
+    </div>
+
+    <div id="math" class="tab-content active" role="tabpanel"></div>
+    <div id="greek" class="tab-content" role="tabpanel"></div>
+    <div id="arrows" class="tab-content" role="tabpanel"></div>
+    <div id="misc" class="tab-content" role="tabpanel"></div>
+    <div id="favorites" class="tab-content" role="tabpanel">
+      <div class="no-favorites" id="no-favorites">
+        <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+        <p>Aucun favori. Clic droit sur un caractere pour l'ajouter.</p>
+      </div>
+      <div class="buttons-container" id="favorites-buttons"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg>
+    <span id="toast-text">Copie.</span>
+  </div>
+
+  <script>
+    // === DATA ===
+    const categories = {
+      math: {
+        'Operateurs': ['+', '-', '×', '÷', '±', '∓', '=', '≠', '≈', '≡', '≢', '≊', '⊸', '∔', '∖', '∗', '∘', '∙', '⋅', '⁄', '⊕', '⊖', '⊗', '⊙'],
+        'Comparaison': ['<', '>', '≤', '≥', '≦', '≧', '≨', '≩', '≪', '≫', '≮', '≯', '≰', '≱', '⋖', '⋗', '⋘', '⋙', '⋚', '⋛', '⋜', '⋝'],
+        'Ensembles': ['∈', '∉', '∋', '∌', '⊂', '⊃', '⊄', '⊅', '⊆', '⊇', '⊊', '⊋', '∪', '∩', '∖', '⋔', '⋕', '∅', '℘', '∇', '∎', '∏', '∐', '∑'],
+        'Logique': ['∀', '∃', '∄', '∧', '∨', '¬', '⊻', '⊼', '⊽', '⊢', '⊣', '⊤', '⊥', '⊧', '⊨', '⊩', '⊬', '⊭', '⊮', '⊯', '∴', '∵'],
+        'Calcul': ['∫', '∬', '∭', '∮', '∯', '∰', '∱', '∲', '∳', '∂', '∆', '∇', 'lim', 'ℓ', 'ℏ', 'dx', 'dy', 'dt'],
+        'Racines & Puissances': ['√', '∛', '∜', '¹', '²', '³', '⁴', '⁵', '⁶', '⁷', '⁸', '⁹', '⁰', '⁺', '⁻', '⁼', 'ⁿ', '₀', '₁', '₂', '₃', '₄', '₅', '₆', '₇', '₈', '₉'],
+        'Geometrie': ['∠', '∟', '∢', '⊥', '∥', '∦', '⋕', '≌', '≍', '≎', '≏', '≐', '≑', '≒', '≓', '≔', '≕', '≖', '≗', '≘', '≙', '≚', '≛'],
+        'Proportionnalite': ['∝', '∞', '∼', '∽', '∾', '∿', '≀', '≁', '≂', '≃', '≄', '≅', '≆', '≇', '≈', '≉', '≋', '≭', '⊠', '⊡'],
+        'Constantes': ['π', 'ℼ', 'ℇ', 'τ', 'φ', 'ℱ', '℮', 'ℯ', 'ℏ', 'ℑ', 'ℜ', '℘', 'ℵ', 'ℶ', 'ℷ', 'ℸ', 'ℽ', 'ℾ', 'ℿ', '⅀'],
+        'Fractions': ['½', '⅓', '¼', '⅕', '⅙', '⅐', '⅛', '⅑', '⅒', '⅔', '⅖', '¾', '⅗', '⅘', '⅚', '⅝', '⅞', '⅟', '↉'],
+        'Supplementaires': ['⌀', '⌁', '⌂', '⌃', '⌄', '⌅', '⌆', '⌇', '⌈', '⌉', '⌊', '⌋', '⌐', '⌑', '⌒', '⌓', '⌔', '⌕', '⌖', '⌗', '⌘', '⌙', '⌚', '⌛', '⎡', '⎢', '⎣', '⎤', '⎥', '⎦', '⎧', '⎨', '⎩', '⎪', '⎫', '⎬', '⎭', '⋮', '⋯', '⋰', '⋱']
+      },
+      greek: {
+        'Minuscules': ['α', 'β', 'γ', 'δ', 'ε', 'ζ', 'η', 'θ', 'ι', 'κ', 'λ', 'μ', 'ν', 'ξ', 'ο', 'π', 'ρ', 'σ', 'τ', 'υ', 'φ', 'χ', 'ψ', 'ω'],
+        'Majuscules': ['Α', 'Β', 'Γ', 'Δ', 'Ε', 'Ζ', 'Η', 'Θ', 'Ι', 'Κ', 'Λ', 'Μ', 'Ν', 'Ξ', 'Ο', 'Π', 'Ρ', 'Σ', 'Τ', 'Υ', 'Φ', 'Χ', 'Ψ', 'Ω'],
+        'Variantes': ['ϐ', 'ϑ', 'ϕ', 'ϖ', 'ϰ', 'ϱ', 'ϵ', 'ϝ', 'Ϝ', 'ϛ', 'Ϛ', 'ϟ', 'Ϟ', 'ϡ', 'Ϡ', 'ϣ', 'Ϣ', 'ϥ', 'Ϥ', 'ϧ', 'Ϧ']
+      },
+      arrows: {
+        'Simples': ['←', '↑', '→', '↓', '↔', '↕', '↖', '↗', '↘', '↙', '↚', '↛', '↜', '↝', '↞', '↟', '↠', '↡', '↢', '↣', '↤', '↥', '↦', '↧'],
+        'Doubles': ['⇐', '⇑', '⇒', '⇓', '⇔', '⇕', '⇖', '⇗', '⇘', '⇙', '⇚', '⇛', '⇜', '⇝', '⇞', '⇟', '⇠', '⇡', '⇢', '⇣', '⇤', '⇥', '⇦', '⇧'],
+        'Longues': ['⟵', '⟶', '⟷', '⟸', '⟹', '⟺', '⟻', '⟼', '⟽', '⟾', '⟿', '⤀', '⤁', '⤂', '⤃', '⤄', '⤅', '⤆', '⤇', '⤈', '⤉', '⤊', '⤋', '⤌'],
+        'Avec symboles': ['↩', '↪', '↫', '↬', '↭', '↮', '↯', '↰', '↱', '↲', '↳', '↴', '↵', '↶', '↷', '↸', '↹', '↺', '↻', '⇄', '⇅', '⇆', '⇇', '⇈', '⇉', '⇊', '⇋', '⇌', '⇍', '⇎', '⇏']
+      },
+      misc: {
+        'Monnaie': ['¢', '£', '¤', '¥', '₠', '₡', '₢', '₣', '₤', '₥', '₦', '₧', '₨', '₩', '₪', '₫', '€', '₭', '₮', '₯', '₰', '₱', '₲', '₳', '₴', '₵', '₶', '₷', '₸', '₹', '₺', '₻', '₼', '₽', '₾', '₿'],
+        'Unites': ['μ', '℃', '℉', 'K', '°', '′', '″', '‴', '⁗', 'Å', 'nm', 'μm', 'mm', 'cm', 'm', 'km', 'ha', 'L', 'mL', 'g', 'kg', 't', 'Hz', 'kHz', 'MHz', 'GHz'],
+        'Musique': ['♩', '♪', '♫', '♬', '♭', '♮', '♯', '𝄞', '𝄢', '𝄪', '𝄫', '𝄀', '𝄁', '𝄂', '𝄃', '𝄆', '𝄇'],
+        'Echecs & Jeux': ['♔', '♕', '♖', '♗', '♘', '♙', '♚', '♛', '♜', '♝', '♞', '♟', '♠', '♡', '♢', '♣', '♤', '♥', '♦', '♧', '⚀', '⚁', '⚂', '⚃', '⚄', '⚅'],
+        'Astrologie': ['♈', '♉', '♊', '♋', '♌', '♍', '♎', '♏', '♐', '♑', '♒', '♓', '☉', '☽', '☾', '☿', '♀', '♁', '♂', '♃', '♄', '♅', '♆', '♇', '☊', '☋'],
+        'Meteorologie': ['☀', '☁', '☂', '☃', '☄', '★', '☆', '☇', '☈', '☉', '☊', '☋', '☌', '☍', '☀', '⛅', '⛆', '⛇', '⛈', '⛉', '⛊'],
+        'Ponctuation': ["¿", "¡", "«", "»", "‹", "›", "„", "‟", "'", "'", '"', '"', "‚", "‛", "…", "‧", "•", "◦", "‣", "⁃", "※", "†", "‡", "‰", "‱", "‼", "⁈", "⁉", "⁇"],
+        'Formes': ['■', '□', '▢', '▣', '▤', '▥', '▦', '▧', '▨', '▩', '▪', '▫', '▲', '△', '▴', '▵', '▶', '▷', '▸', '▹', '►', '▻', '▼', '▽', '◆', '◇', '◈', '◉', '◊', '○', '◌', '◍', '◎', '●', '◐', '◑', '◒', '◓', '◔', '◕']
+      }
+    };
+
+    // === THEME LOGIC ===
+    const themeToggle = document.getElementById('theme-toggle');
+    const savedTheme = localStorage.getItem('theme') || 'dark';
+    if (savedTheme === 'light') {
+      document.body.setAttribute('data-theme', 'light');
+    }
+
+    themeToggle.addEventListener('click', () => {
+      const isDark = !document.body.hasAttribute('data-theme') || document.body.getAttribute('data-theme') === 'dark';
+      if (isDark) {
+        document.body.setAttribute('data-theme', 'light');
+        localStorage.setItem('theme', 'light');
+      } else {
+        document.body.removeAttribute('data-theme');
+        localStorage.setItem('theme', 'dark');
+      }
+    });
+
+    // === FAVORITES LOGIC ===
+    let favorites = [];
+    try {
+      const stored = localStorage.getItem('favorites');
+      if (stored) favorites = JSON.parse(stored);
+    } catch (e) { favorites = []; }
+
+    const tabButtons = document.querySelectorAll('.tab-btn');
+    const tabContents = document.querySelectorAll('.tab-content');
+    const toast = document.getElementById('toast');
+    const toastText = document.getElementById('toast-text');
+    const searchInput = document.getElementById('search-input');
+
+    let toastTimeout = null;
+    function showToast(message) {
+      if (toastTimeout) clearTimeout(toastTimeout);
+      toastText.textContent = message;
+      toast.classList.add('show');
+      toastTimeout = setTimeout(() => toast.classList.remove('show'), 2000);
+    }
+
+    tabButtons.forEach(button => {
+      button.addEventListener('click', () => {
+        const tabId = button.dataset.tab;
+        tabButtons.forEach(btn => btn.classList.remove('active'));
+        tabContents.forEach(content => content.classList.remove('active'));
+        button.classList.add('active');
+        document.getElementById(tabId).classList.add('active');
+        if (tabId === 'favorites') renderFavorites();
+        searchInput.value = '';
+      });
+    });
+
+    async function copyChar(char, btn) {
+      try {
+        await navigator.clipboard.writeText(char);
+        btn.classList.add('copied');
+        showToast(`"${char}" copie`);
+        setTimeout(() => btn.classList.remove('copied'), 350);
+      } catch (err) { showToast('Erreur de copie'); }
+    }
+
+    function addToFavorites(char) {
+      if (!favorites.includes(char)) {
+        favorites.push(char);
+        localStorage.setItem('favorites', JSON.stringify(favorites));
+        showToast(`"${char}" ajoute aux favoris`);
+        updateFavoriteIndicators();
+      }
+    }
+
+    function removeFromFavorites(char) {
+      favorites = favorites.filter(f => f !== char);
+      localStorage.setItem('favorites', JSON.stringify(favorites));
+      showToast(`"${char}" retire des favoris`);
+      renderFavorites();
+      updateFavoriteIndicators();
+    }
+
+    function updateFavoriteIndicators() {
+      document.querySelectorAll('.char-btn').forEach(btn => {
+        const char = btn.dataset.char;
+        if (favorites.includes(char)) btn.classList.add('is-favorite');
+        else btn.classList.remove('is-favorite');
+      });
+    }
+
+    function createCharButton(char, index) {
+      const btn = document.createElement('button');
+      btn.className = 'char-btn';
+      btn.textContent = char;
+      btn.dataset.char = char;
+      btn.title = `Copier "${char}"`;
+      btn.style.animationDelay = `${Math.min(index * 15, 400)}ms`;
+      if (favorites.includes(char)) btn.classList.add('is-favorite');
+      
+      // Left click: Copy
+      btn.addEventListener('click', (e) => { e.preventDefault(); copyChar(char, btn); });
+      
+      // Right click: Toggle Favorite
+      btn.addEventListener('contextmenu', (e) => {
+        e.preventDefault();
+        if (favorites.includes(char)) removeFromFavorites(char);
+        else addToFavorites(char);
+      });
+      return btn;
+    }
+
+    function renderCategory(containerId, categoryData) {
+      const container = document.getElementById(containerId);
+      if (!container) return;
+      container.innerHTML = '';
+      let globalIndex = 0;
+      Object.entries(categoryData).forEach(([subcatName, chars]) => {
+        const section = document.createElement('div');
+        section.className = 'category-section';
+        const title = document.createElement('h3');
+        title.className = 'category-title';
+        title.textContent = subcatName;
+        section.appendChild(title);
+        const btnContainer = document.createElement('div');
+        btnContainer.className = 'buttons-container';
+        chars.forEach(char => {
+          btnContainer.appendChild(createCharButton(char, globalIndex));
+          globalIndex++;
+        });
+        section.appendChild(btnContainer);
+        container.appendChild(section);
+      });
+    }
+
+    function renderFavorites() {
+      const container = document.getElementById('favorites-buttons');
+      const noFavMsg = document.getElementById('no-favorites');
+      if (!container || !noFavMsg) return;
+      container.innerHTML = '';
+      if (favorites.length === 0) {
+        noFavMsg.style.display = 'block';
+      } else {
+        noFavMsg.style.display = 'none';
+        favorites.forEach((char, index) => container.appendChild(createCharButton(char, index)));
+      }
+    }
+
+    searchInput.addEventListener('input', (e) => {
+      const query = e.target.value.toLowerCase().trim();
+      const activeContent = document.querySelector('.tab-content.active');
+      if (!query) {
+        activeContent.querySelectorAll('.char-btn').forEach(btn => { btn.style.display = ''; btn.style.opacity = ''; });
+        return;
+      }
+      activeContent.querySelectorAll('.char-btn').forEach(btn => {
+        const char = btn.dataset.char;
+        if (char.toLowerCase().includes(query)) { btn.style.display = ''; btn.style.opacity = '1'; }
+        else { btn.style.display = 'none'; }
+      });
+    });
+
+    // Init
+    renderCategory('math', categories.math);
+    renderCategory('greek', categories.greek);
+    renderCategory('arrows', categories.arrows);
+    renderCategory('misc', categories.misc);
+    renderFavorites();
+  </script>
+</body>
+</html>
